@@ -1,2 +1,27 @@
 .pio/
 .vscode/
+
+# PlatformIO / Arduino artefacts
+.pioenvs/
+.clangd/
+compile_commands.json
+
+# Node.js / painel web
+node_modules/
+ControleGanchoWeb/dist/
+npm-debug.log*
+
+# Android/Gradle artefacts
+ControleGancho/.gradle/
+ControleGancho/build/
+ControleGancho/.cxx/
+ControleGancho/local.properties
+ControleGancho/**/*.apk
+ControleGancho/**/*.aab
+ControleGancho/**/*.keystore
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

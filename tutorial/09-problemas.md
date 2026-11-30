@@ -18,10 +18,10 @@
 
 | Sintoma | Solução |
 |---|---|
-| A rede `Garra-ESP` não aparece | Confira no Monitor Serial se o ESP32 iniciou. Aperte EN/RST |
+| A rede `Garra-gabriela` não aparece | Confira no Monitor Serial se o ESP32 iniciou. Aperte EN/RST |
 | Conecta mas o celular sai da rede ("sem internet") | Escolha **manter conectado** e desligue os dados móveis |
 | A página não abre | Digite `http://192.168.4.1` (com `http://`) |
-| Indicador vermelho ("desconectado") | O celular saiu da rede Garra-ESP. Reconecte |
+| Indicador vermelho ("desconectado") | O celular saiu da rede Garra-gabriela. Reconecte |
 
 ## Motores e hidráulica
 

@@ -1,0 +1,13 @@
+{
+  "name": "garra-hidraulica",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test ControleGanchoWeb/tests.mjs",
+    "build:web": "node ControleGanchoWeb/build.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

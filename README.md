@@ -59,7 +59,7 @@ sem mudar nada no programa.
 | Cotovelo | 2 (IN1/IN2) | 23 · 22 | Recolhe / Estica |
 | Garra | 2 (IN3/IN4) | 19 · 18 | Abre / Fecha |
 
-- **Rede:** `Garra-ESP`, senha `garra1234`, endereço **http://192.168.4.1**
+- **Rede:** `Garra-gabriela`, senha `garra1234`, endereço **http://192.168.4.1**
 - **Fonte:** 7 V, 2 A ou mais (o L298N perde ~2 V). O ESP32 recebe 5 V do borne +5V da Ponte H 1 no VIN, sem USB
 - **Diagrama completo:** [`docs/img/garra-completa.png`](docs/img/garra-completa.png)
 - **Código:** um arquivo só, [`firmware/garra_esp32/garra_esp32.ino`](firmware/garra_esp32/garra_esp32.ino)
@@ -67,15 +67,27 @@ sem mudar nada no programa.
 ## Estrutura do repositório
 
 ```
-├── README.md                     ← você está aqui
+├── README.md
 ├── tutorial/                     ← teste rápido + 10 capítulos
 ├── firmware/garra_esp32/
-│   └── garra_esp32.ino           ← código completo (configuração + app + programa)
-├── docs/
-│   ├── img/                      ← diagramas e telas do app
-│   └── diagramas.html            ← todos os diagramas numa página (abra no navegador)
-└── platformio.ini                ← opcional, para quem usa PlatformIO
+│   └── garra_esp32.ino           ← ESP32, API Wi-Fi/Bluetooth e painel embutido
+├── ControleGancho/               ← aplicativo Android e APK
+├── ControleGanchoWeb/            ← painel web e servidor local Node.js
+├── docs/                         ← diagramas e imagens
+└── platformio.ini                ← configuração opcional do PlatformIO
 ```
+
+## Controles adicionais
+
+O firmware também atende ao aplicativo Android em `ControleGancho/` e ao painel de navegador em `ControleGanchoWeb/`:
+
+- Wi-Fi: o ESP32 cria a rede `Garra-gabriela` (senha `garra1234`) e responde em `http://192.168.4.1`.
+- Android: conecte-se à rede do ESP32 e use o endereço `192.168.4.1`, porta `80`; Bluetooth Classic também está disponível como `ESP32-Garra`.
+- Painel web: execute `node server.mjs` dentro de `ControleGanchoWeb` em um computador conectado à rede do ESP32 e abra a URL indicada. Informe `192.168.4.1` e porta `80`.
+- Protocolo HTTP: `/motor?i=1&s=150`, `/stop` e `/status`. Bluetooth aceita `1,150` e `stop`.
+- Os motores 1 a 4 seguem a ordem Base, Ombro, Cotovelo e Garra. O app/painel agrupa 1+2 para subir/descer e 3+4 para abrir/fechar.
+
+O site e o app mostram os valores PWM enviados ao firmware; não há sensores de posição. O firmware para após 1,2 s sem comandos de movimento e limita cada acionamento contínuo a 6 s; solte o controle e pressione novamente para continuar.
 
 ## Licença
 

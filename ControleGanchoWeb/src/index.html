@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Controle Gancho Hidráulico</title><link rel="stylesheet" href="style.css"><script type="module" src="interface.js"></script></head>
+<body><header><div class="brand"><span class="logo" aria-hidden="true">ϟ</span> Controle Gancho Hidráulico</div><span id="connection" class="badge" role="status">Desconectado</span></header>
+<main><div class="intro"><div><h1>Controle do Gancho Hidráulico</h1><p>Comando manual e monitoramento dos quatro motores.</p></div>
+<svg class="drawing" viewBox="0 0 190 100" fill="none" stroke="currentColor" aria-hidden="true"><g stroke-dasharray="3 5" opacity=".45"><path d="M95 0v100M5 77h180M25 16h140"/></g><g stroke-width="2"><path d="M83 1v20h24V1M77 21h36v10H77zM82 32 56 58l-8 20 26 14 13-6-23-14 8-11 20-19h6l20 19 8 11-23 14 13 6 26-14-8-20-26-26z"/><path d="m83 35-13 23m37-23 13 23M56 61l9 6m69-6-9 6"/><circle cx="95" cy="35" r="5"/><circle cx="59" cy="73" r="3"/><circle cx="131" cy="73" r="3"/></g></svg></div>
+<section class="network"><h2><i>⌁</i> Conexão ESP32</h2><form id="network"><label>Endereço IP<input id="ip" placeholder="192.168.1.100" inputmode="decimal" required></label><label>Porta HTTP<input id="port" type="number" min="1" max="65535" placeholder="80"></label><button id="test">Testar conexão</button></form></section>
+<p id="notice" role="status" hidden></p>
+<div class="layout"><section><h2><i>✥</i> Controle de movimento</h2><div class="speed"><label for="speed">Velocidade</label><output id="value" for="speed">120</output><input type="range" min="0" max="255" value="120" id="speed"><div class="limits"><span>0</span><span>255</span></div></div>
+<p class="hint">Mantenha o botão pressionado para movimentar.</p><div class="directions" id="directions"></div></section>
+<section><h2><i>▥</i> Status dos motores</h2><div id="motors"></div><p class="foot" id="updated">Aguardando conexão com o ESP32.</p></section></div>
+</main><footer><button id="stop"><span aria-hidden="true">⬣</span> PARADA DE EMERGÊNCIA</button></footer>
+<dialog id="warning"><h2>Antes de movimentar</h2><p>Confira se a área do gancho está livre. Mantenha o controle pressionado para mover e solte para parar.</p><form method="dialog"><button value="cancel">Cancelar</button><button value="ok">Entendi</button></form></dialog></body></html>

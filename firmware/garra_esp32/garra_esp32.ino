@@ -20,6 +20,7 @@
 // ============================================================
 #include <WiFi.h>
 #include <WebServer.h>
+#include <BluetoothSerial.h>
 #if __has_include(<esp_arduino_version.h>)
 #include <esp_arduino_version.h>
 #endif
@@ -30,7 +31,7 @@
 
 // ---------- Rede Wi-Fi criada pelo ESP32 (modo Access Point) ----------
 // O celular conecta nesta rede e abre http://192.168.4.1
-#define WIFI_SSID   "Garra-ESP"
+#define WIFI_SSID   "Garra-gabriela"
 #define WIFI_SENHA  "garra1234"   // mínimo 8 caracteres
 
 // ---------- Motores (cada um = 1 motor DC + 1 par de seringas) ----------
@@ -72,7 +73,7 @@ static const Motor MOTORES[NUM_MOTORES] = {
 // ---------- Segurança ----------
 // O celular manda o comando repetidamente enquanto o botão está apertado.
 // Se parar de chegar por este tempo, o motor para (botão solto / sinal caiu).
-#define TEMPO_SEM_COMANDO_MS  400
+#define TEMPO_SEM_COMANDO_MS  1200
 // Tempo máximo girando sem soltar o botão (protege o fim de curso da seringa).
 #define TEMPO_MAX_MS         6000
 
@@ -261,9 +262,13 @@ float duty[NUM_MOTORES];             // força atual (0..1), sobe na rampa
 unsigned long ultimoCmd[NUM_MOTORES];
 unsigned long inicioGiro[NUM_MOTORES];
 bool  travado[NUM_MOTORES];          // parou por tempo máximo: espera soltar o botão
+bool  pwmDireto[NUM_MOTORES];
 int   velocidade = VELOCIDADE_PADRAO;
 
 WebServer server(80);
+BluetoothSerial bluetooth;
+String bufferBluetooth;
+unsigned long ultimoByteBluetooth = 0;
 
 // ------------------------------------------------------------
 //  PWM via LEDC (nativo do ESP32), compatível com core 2.x e 3.x
@@ -291,6 +296,7 @@ void aplicarMotor(int i) {
 void pararMotor(int i) {
   direcao[i] = 0;
   duty[i] = 0;
+  pwmDireto[i] = false;
   aplicarMotor(i);
 }
 
@@ -341,6 +347,72 @@ void tratarMensagem(const char* msg) {
   }
 }
 
+// API usada pelo site e pelo aplicativo Android.
+String statusMotoresTexto() {
+  String s;
+  for (int i = 0; i < NUM_MOTORES; i++) {
+    int pwm = direcao[i] == 0 ? 0 : direcao[i] * (int)(duty[i] * 255.0f);
+    s += "motor" + String(i + 1) + "=" + String(pwm) + "\n";
+  }
+  return s;
+}
+
+bool comandarMotorAssinado(int motor, int pwm) {
+  if (motor < 1 || motor > NUM_MOTORES || pwm < -255 || pwm > 255) return false;
+  int i = motor - 1;
+  if (pwm == 0) { pararMotor(i); travado[i] = false; return true; }
+  int sentido = pwm > 0 ? 1 : -1;
+  if (travado[i]) { ultimoCmd[i] = millis(); return true; }
+  if (direcao[i] != sentido) {
+    duty[i] = 0;
+    inicioGiro[i] = millis();
+    direcao[i] = sentido;
+  }
+  duty[i] = (float)abs(pwm) / 255.0f;
+  pwmDireto[i] = true;
+  ultimoCmd[i] = millis();
+  aplicarMotor(i);
+  return true;
+}
+
+void processarBluetooth(String linha) {
+  linha.trim();
+  if (linha.equalsIgnoreCase("stop")) {
+    pararTudo();
+    for (int i = 0; i < NUM_MOTORES; i++) travado[i] = false;
+    bluetooth.println("OK stop");
+    return;
+  }
+  int virgula = linha.indexOf(',');
+  if (virgula < 0) { bluetooth.println("ERRO formato: motor,velocidade"); return; }
+  int motor = linha.substring(0, virgula).toInt();
+  int pwm = linha.substring(virgula + 1).toInt();
+  if (!comandarMotorAssinado(motor, pwm)) { bluetooth.println("ERRO: motor 1-4 e velocidade -255..255"); return; }
+  bluetooth.printf("OK motor %d velocidade %d\n", motor, pwm);
+}
+
+void lerBluetooth() {
+  while (bluetooth.available()) {
+    char c = (char)bluetooth.read();
+    ultimoByteBluetooth = millis();
+    if (c == '\n' || c == '\r' || c == ';') {
+      if (bufferBluetooth.length()) { processarBluetooth(bufferBluetooth); bufferBluetooth = ""; }
+    } else if (bufferBluetooth.length() < 31) bufferBluetooth += c;
+    else { bufferBluetooth = ""; bluetooth.println("ERRO comando longo"); }
+  }
+  if (bufferBluetooth.length() && millis() - ultimoByteBluetooth >= 100) {
+    processarBluetooth(bufferBluetooth);
+    bufferBluetooth = "";
+  }
+}
+
+void rotaMotor() {
+  if (!server.hasArg("i") || !server.hasArg("s")) { server.send(400, "text/plain", "Use /motor?i=1-4&s=-255..255"); return; }
+  int motor = server.arg("i").toInt(), pwm = server.arg("s").toInt();
+  if (!comandarMotorAssinado(motor, pwm)) { server.send(400, "text/plain", "Motor ou velocidade fora da faixa"); return; }
+  server.send(200, "text/plain", "OK motor " + String(motor) + " velocidade " + String(pwm) + "\n");
+}
+
 // ------------------------------------------------------------
 void setup() {
   Serial.begin(115200);
@@ -353,6 +425,7 @@ void setup() {
     pararMotor(i);
   }
 
+  if (!bluetooth.begin("ESP32-Garra")) Serial.println("Bluetooth nao iniciou");
   WiFi.mode(WIFI_AP);
   WiFi.softAP(WIFI_SSID, WIFI_SENHA);
   Serial.printf("Rede: %s  |  Senha: %s\n", WIFI_SSID, WIFI_SENHA);
@@ -365,6 +438,9 @@ void setup() {
     server.send(200, "image/svg+xml", ICONE_SVG);
   });
   server.on("/manifest.json", []() { server.send(200, "application/manifest+json", MANIFESTO_JSON); });
+  server.on("/motor", rotaMotor);
+  server.on("/stop", []() { pararTudo(); for (int i = 0; i < NUM_MOTORES; i++) travado[i] = false; server.send(200, "text/plain", "OK todos os motores parados\n"); });
+  server.on("/status", []() { server.send(200, "text/plain", statusMotoresTexto()); });
   server.on("/cmd", []() {
     if (server.hasArg("c")) {            // vários comandos separados por ';'
       String c = server.arg("c");
@@ -387,6 +463,7 @@ void setup() {
 
 void loop() {
   server.handleClient();
+  lerBluetooth();
 
   static unsigned long t = 0;
   unsigned long agora = millis();
@@ -413,6 +490,7 @@ void loop() {
       travado[i] = true;
       continue;
     }
+    if (pwmDireto[i]) { aplicarMotor(i); continue; }
     // Partida suave
     duty[i] = min(alvo, duty[i] + passo);
     aplicarMotor(i);

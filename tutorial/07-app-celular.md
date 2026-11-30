@@ -10,9 +10,9 @@ o ESP32 cria a própria rede Wi‑Fi e serve a página de controle.
 ## Usar
 
 1. Ligue o ESP32.
-2. No celular, conecte na rede **Garra-ESP** (senha `garra1234`).
+2. No celular, conecte na rede **Garra-gabriela** (senha `garra1234`).
    Se o celular avisar "sem internet", escolha **manter conectado**. Se a página não abrir, desligue os dados móveis.
-3. Abra **http://192.168.4.1** no navegador.
+3. Conecte-se à rede `Garra-gabriela` e abra **http://192.168.4.1** no navegador.
 4. **Segure** um botão para mover e **solte** para parar. Dá para segurar dois ao mesmo tempo.
 
 | Controle | O que faz |

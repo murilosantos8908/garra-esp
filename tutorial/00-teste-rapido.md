@@ -61,8 +61,8 @@ Os jumpers pretos **ENA** e **ENB** ficam no lugar.
 
 | # | Faça | Resultado esperado |
 |---|---|---|
-| 1 | Ligue só o ESP32 no USB e abra o Monitor Serial (115200) | Aparece `Rede: Garra-ESP` e `http://192.168.4.1` |
-| 2 | Conecte o celular na rede `Garra-ESP` e abra `192.168.4.1` | O app abre e o indicador fica **verde** |
+| 1 | Ligue só o ESP32 no USB e abra o Monitor Serial (115200) | Aparece `Rede: Garra-gabriela` e `http://192.168.4.1` |
+| 2 | Conecte o celular na rede `Garra-gabriela` e abra `192.168.4.1` | O app abre e o indicador fica **verde** |
 | 3 | Ligue a fonte. Segure **Base → Direita** | O Motor 1 gira. Ao soltar, para |
 | 4 | Segure **Base → Esquerda** | O Motor 1 gira para o **outro** lado |
 | 5 | Segure **Ombro → Sobe** e depois **Desce** | O Motor 2 gira para um lado e para o outro |

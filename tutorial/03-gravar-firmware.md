@@ -35,8 +35,8 @@ No GitHub: **Code → Download ZIP**, e **descompacte** o ZIP. Não abra o arqui
 2. Aperte o botão **EN/RST** da placa. Deve aparecer:
    ```
    === Garra hidraulica ESP32 (motores DC) ===
-   Rede: Garra-ESP  |  Senha: garra1234
-   Abra no celular: http://192.168.4.1
+   Rede: Garra-gabriela  |  Senha: garra1234
+   Abra no celular conectado à rede `Garra-gabriela`: http://192.168.4.1
    ```
 
 ## 3.5 O que dá para mudar
